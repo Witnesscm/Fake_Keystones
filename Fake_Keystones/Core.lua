@@ -97,7 +97,10 @@ function Addon:OnEnable()
 	end
 
 	-- BigWigs Blocker
-	self:BlockBigWigs()
+	if C_AddOns.IsAddOnLoaded("BigWigs") then
+		self:BlockBigWigsPopup()
+		self:RegisterEvent("LOADING_SCREEN_DISABLED", "BlockBigWigsPrint")
+	end
 end
 
 function Addon:OnCommReceived(_, message, ...)
@@ -303,9 +306,9 @@ function Addon:HookLibKeystone(lib)
 	end
 end
 
-function Addon:BlockBigWigs()
+function Addon:BlockBigWigsPopup()
 	for _, child in pairs { _G.UIParent:GetChildren() } do
-		local titleText = child.GetTitleText and child:GetTitleText()
+		local titleText = child.TitleContainer and child.TitleContainer.TitleText
 		if titleText then
 			local success, result = pcall(titleText.GetText, titleText)
 			if success and result == "BigWigs" then
@@ -314,15 +317,12 @@ function Addon:BlockBigWigs()
 						local text = region:GetText()
 						if text and strfind(text, addonName) then
 							child:Hide()
-							break
 						end
 					end
 				end
 			end
 		end
 	end
-
-	self:RegisterEvent("LOADING_SCREEN_DISABLED", "BlockBigWigsPrint")
 end
 
 function Addon:BlockBigWigsPrint()
